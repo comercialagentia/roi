@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de ROI - AgentIA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00D4AA 0%, #00B4D8 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section, .output-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .section-title {
+            color: #00B4D8;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            -moz-appearance: textfield; /* Firefox */
+        }
+
+        /* Remove number input arrows */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #00B4D8;
+            box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.1);
+        }
+
+        .slider-container {
+            margin-top: 10px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00B4D8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(0, 180, 216, 0.5);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00B4D8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-value {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 1.1em;
+            color: #00B4D8;
+            font-weight: bold;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00B4D8;
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .result-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.15);
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-subvalue {
+            color: #10b981;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00D4AA 0%, #00B4D8 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            background: linear-gradient(135deg, #00B49A 0%, #0094C6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .yearly-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .cost-card {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .setup-card {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .summary-label, .cost-label, .yearly-label {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .summary-value, .cost-value, .yearly-value {
+            font-size: 2.2em;
+            font-weight: bold;
+        }
+
+        .setup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .setup-item:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .setup-label {
+            opacity: 0.9;
+        }
+
+        .setup-value {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .percentage-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .comparison-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-card {
+            text-align: center;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .comparison-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .comparison-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .comparison-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AgentIA - Calculadora de ROI</h1>
+            <p>Descubra o potencial de retorno ao implementar AgentIA no seu restaurante</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">📊 Dados do Restaurante</h2>
+                
+                <div class="input-group">
+                    <label for="restaurantName">Nome do Restaurante</label>
+                    <input type="text" id="restaurantName" placeholder="Ex: Restaurante Sabor & Arte">
+                </div>
+
+                <div class="input-group">
+                    <label for="monthlyTickets">Número de Comandas por Mês</label>
+                    <input type="number" id="monthlyTickets" placeholder="Ex: 1500" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="monthlyRevenue">Receita Mensal (R$)</label>
+                    <input type="number" id="monthlyRevenue" placeholder="Ex: 150000" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="averageMargin">Margem Média Mensal (%)</label>
+                    <div class="slider-container">
+                        <input type="range" id="averageMargin" class="slider" min="0" max="15" value="7" step="0.5">
+                        <div class="slider-value" id="marginValue">7%</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="avgDrinkPrice">Preço Médio de Bebida (R$)</label>
+                    <input type="number" id="avgDrinkPrice" placeholder="Ex: 15" min="0" step="0.01">
+                </div>
+
+                <div class="input-group">
+                    <label for="avgDessertPrice">Preço Médio de Sobremesa (R$)</label>
+                    <input type="number" id="avgDessertPrice" placeholder="Ex: 25" min="0" step="0.01">
+                </div>
+
+                <div class="input-group">
+                    <label for="numTables">Número de Mesas</label>
+                    <input type="number" id="numTables" placeholder="Ex: 30" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="maxServers">Número Máximo de Garçons</label>
+                    <input type="number" id="maxServers" placeholder="Ex: 12" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="maxSupervisors">Número Máximo de Supervisores</label>
+                    <input type="number" id="maxSupervisors" placeholder="Ex: 3" min="0">
+                </div>
+
+                <button class="calculate-btn" onclick="calculateROI()">Calcular Retorno 📈</button>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">💰 Resultados Potenciais</h2>
+                
+                <div id="results" style="display: none;">
+                    <div class="comparison-section">
+                        <div class="comparison-card">
+                            <div class="comparison-label">📊 Margem Atual</div>
+                            <div class="comparison-value" id="currentMargin">-</div>
+                        </div>
+                        <div class="comparison-card">
+                            <div class="comparison-label">🚀 Margem com AgentIA</div>
+                            <div class="comparison-value positive" id="newMargin">-</div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">🍹 Aumento em Vendas de Bebidas</div>
+                        <div class="result-value positive" id="drinkIncrease">-</div>
+                        <div class="result-subvalue" id="drinkIncreaseValue">-</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">🍰 Aumento em Vendas de Sobremesas</div>
+                        <div class="result-value positive" id="dessertIncrease">-</div>
+                        <div class="result-subvalue" id="dessertIncreaseValue">-</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">📈 Aumento na Margem Mensal</div>
+                        <div class="result-value positive" id="marginIncrease">-</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">👥 Redução Potencial de Garçons</div>
+                        <div class="result-value" id="serverReduction">-</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">👔 Redução Potencial de Supervisores</div>
+                        <div class="result-value" id="supervisorReduction">-</div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-label">💎 Crescimento Total na Margem Mensal</div>
+                        <div class="summary-value" id="totalMarginIncrease">-</div>
+                        <div class="percentage-badge" id="percentageIncrease">-</div>
+                    </div>
+
+                    <div class="yearly-card">
+                        <div class="yearly-label">📅 Potencial de Margem Adicional Anual</div>
+                        <div class="yearly-value" id="yearlyMargin">-</div>
+                    </div>
+
+                    <div class="cost-card">
+                        <div class="cost-label">💳 Investimento Mensal - AgentIA</div>
+                        <div class="cost-value" id="emiliaCost">-</div>
+                        <div style="margin-top: 10px; opacity: 0.9; font-size: 0.9em;" id="costCalculation">-</div>
+                    </div>
+
+                    <div class="setup-card">
+                        <div style="font-size: 1.1em; margin-bottom: 15px; text-align: center;">🚀 Investimento Inicial</div>
+                        <div class="setup-item">
+                            <span class="setup-label">Configuração e Treinamento</span>
+                            <span class="setup-value">R$ 10.000,00</span>
+                        </div>
+                        <div class="setup-item">
+                            <span class="setup-label">Telefones e Fones (<span id="serverCount">-</span> garçons)</span>
+                            <span class="setup-value" id="equipmentCost">-</span>
+                        </div>
+                        <div class="setup-item">
+                            <span>Total de Investimento Inicial</span>
+                            <span id="totalSetupCost">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="emptyState" style="text-align: center; padding: 40px; color: #999;">
+                    <p style="font-size: 3em; margin-bottom: 10px;">📊</p>
+                    <p>Preencha os dados do seu restaurante e clique em "Calcular Retorno" para ver os resultados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update margin slider value display
+        document.getElementById('averageMargin').addEventListener('input', function() {
+            document.getElementById('marginValue').textContent = this.value + '%';
+        });
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        function formatNumber(value) {
+            return new Intl.NumberFormat('pt-BR').format(value);
+        }
+
+        function calculateROI() {
+            // Get input values
+            const monthlyTickets = parseFloat(document.getElementById('monthlyTickets').value) || 0;
+            const monthlyRevenue = parseFloat(document.getElementById('monthlyRevenue').value) || 0;
+            const averageMarginPercent = parseFloat(document.getElementById('averageMargin').value) || 7;
+            const avgDrinkPrice = parseFloat(document.getElementById('avgDrinkPrice').value) || 0;
+            const avgDessertPrice = parseFloat(document.getElementById('avgDessertPrice').value) || 0;
+            const numTables = parseInt(document.getElementById('numTables').value) || 0;
+            const maxServers = parseInt(document.getElementById('maxServers').value) || 0;
+            const maxSupervisors = parseInt(document.getElementById('maxSupervisors').value) || 0;
+
+            // Calculate current margin
+            const currentMarginValue = monthlyRevenue * (averageMarginPercent / 100);
+
+            // Calculate outputs
+            const drinkSalesIncrease = Math.round(monthlyTickets * 0.20);
+            const dessertSalesIncrease = Math.round(monthlyTickets * 0.15);
+            const drinkRevenueIncrease = drinkSalesIncrease * avgDrinkPrice;
+            const dessertRevenueIncrease = dessertSalesIncrease * avgDessertPrice;
+            
+            // Correct margin calculation: (drink + dessert revenue) * 0.85
+            const monthlyMarginIncrease = (drinkRevenueIncrease + dessertRevenueIncrease) * 0.85;
+            
+            // New total margin
+            const newMarginValue = currentMarginValue + monthlyMarginIncrease;
+            
+            // Calculate percentage increase
+            const percentageIncrease = currentMarginValue > 0 ? ((monthlyMarginIncrease / currentMarginValue) * 100) : 0;
+
+            // Calculate yearly margin
+            const yearlyMarginIncrease = monthlyMarginIncrease * 12;
+
+            // Calculate staff reductions
+            const serverReduction = Math.ceil(maxServers * 0.1);
+            let supervisorReduction = 0;
+            
+            if (maxSupervisors > 5) {
+                supervisorReduction = Math.ceil(maxSupervisors * 0.25);
+            } else if (maxSupervisors >= 3) {
+                supervisorReduction = 1;
+            }
+
+            // Calculate AgentIA cost
+            const agentiaCost = numTables * 50;
+
+            // Calculate setup costs
+            const setupCost = 10000;
+            const equipmentCostPerServer = 650;
+            const totalEquipmentCost = maxServers * equipmentCostPerServer;
+            const totalSetupCost = setupCost + totalEquipmentCost;
+
+            // Display results
+            document.getElementById('currentMargin').textContent = formatCurrency(currentMarginValue);
+            document.getElementById('newMargin').textContent = formatCurrency(newMarginValue);
+            
+            document.getElementById('drinkIncrease').textContent = `+${formatNumber(drinkSalesIncrease)} vendas/mês`;
+            document.getElementById('drinkIncreaseValue').textContent = formatCurrency(drinkRevenueIncrease) + ' em receita adicional';
+            
+            document.getElementById('dessertIncrease').textContent = `+${formatNumber(dessertSalesIncrease)} vendas/mês`;
+            document.getElementById('dessertIncreaseValue').textContent = formatCurrency(dessertRevenueIncrease) + ' em receita adicional';
+            
+            document.getElementById('marginIncrease').textContent = formatCurrency(monthlyMarginIncrease);
+            document.getElementById('serverReduction').textContent = `-${serverReduction} garçom(ns)`;
+            document.getElementById('supervisorReduction').textContent = `-${supervisorReduction} supervisor(es)`;
+            
+            document.getElementById('totalMarginIncrease').textContent = formatCurrency(monthlyMarginIncrease);
+            document.getElementById('percentageIncrease').textContent = `+${percentageIncrease.toFixed(1)}% de crescimento`;
+            
+            document.getElementById('yearlyMargin').textContent = formatCurrency(yearlyMarginIncrease);
+            
+            document.getElementById('emiliaCost').textContent = formatCurrency(agentiaCost);
+            document.getElementById('costCalculation').textContent = `${numTables} mesas × R$ 50,00`;
+
+            // Display setup costs
+            document.getElementById('serverCount').textContent = maxServers;
+            document.getElementById('equipmentCost').textContent = formatCurrency(totalEquipmentCost);
+            document.getElementById('totalSetupCost').textContent = formatCurrency(totalSetupCost);
+
+            // Show results, hide empty state
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            // Animate results
+            animateResults();
+        }
+
+        function animateResults() {
+            const cards = document.querySelectorAll('.result-card, .summary-card, .yearly-card, .cost-card, .setup-card, .comparison-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        // Add animation on load
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.input-group').forEach((element, index) => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    element.style.transition = 'all 0.5s ease';
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+</body>
+</html>
